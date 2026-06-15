@@ -44,7 +44,7 @@ func runAdd(args []string) {
 		return
 	}
 
-	outputDir, all, iconsArg := parseOperationArgs("add", args)
+	outputDir, all, iconsArg, packageName := parseOperationArgs("add", args)
 
 	current, err := lucidegen.ReadRegistryIconNames(outputDir)
 	if err != nil {
@@ -59,7 +59,7 @@ func runAdd(args []string) {
 		if err != nil {
 			exitErr("add --all failed: %v", err)
 		}
-		result, err := lucidegen.GenerateFromIconNames(lucidegen.Config{OutputDir: outputDir, PackageName: "icons"}, allNames)
+		result, err := lucidegen.GenerateFromIconNames(lucidegen.Config{OutputDir: outputDir, PackageName: packageName}, allNames)
 		if err != nil {
 			exitErr("add --all failed: %v", err)
 		}
@@ -73,7 +73,7 @@ func runAdd(args []string) {
 	}
 
 	finalNames := sortedSetKeys(currentSet)
-	result, err := lucidegen.GenerateFromIconNames(lucidegen.Config{OutputDir: outputDir, PackageName: "icons"}, finalNames)
+	result, err := lucidegen.GenerateFromIconNames(lucidegen.Config{OutputDir: outputDir, PackageName: packageName}, finalNames)
 	if err != nil {
 		exitErr("add failed: %v", err)
 	}
@@ -88,7 +88,7 @@ func runRemove(args []string) {
 		return
 	}
 
-	outputDir, all, iconsArg := parseOperationArgs("remove", args)
+	outputDir, all, iconsArg, packageName := parseOperationArgs("remove", args)
 
 	current, err := lucidegen.ReadRegistryIconNames(outputDir)
 	if err != nil {
@@ -99,7 +99,7 @@ func runRemove(args []string) {
 	before := len(currentSet)
 
 	if all {
-		result, err := lucidegen.GenerateFromIconNames(lucidegen.Config{OutputDir: outputDir, PackageName: "icons"}, []string{})
+		result, err := lucidegen.GenerateFromIconNames(lucidegen.Config{OutputDir: outputDir, PackageName: packageName}, []string{})
 		if err != nil {
 			exitErr("remove --all failed: %v", err)
 		}
@@ -117,7 +117,7 @@ func runRemove(args []string) {
 	}
 
 	finalNames := sortedSetKeys(currentSet)
-	result, err := lucidegen.GenerateFromIconNames(lucidegen.Config{OutputDir: outputDir, PackageName: "icons"}, finalNames)
+	result, err := lucidegen.GenerateFromIconNames(lucidegen.Config{OutputDir: outputDir, PackageName: packageName}, finalNames)
 	if err != nil {
 		exitErr("remove failed: %v", err)
 	}
@@ -131,7 +131,7 @@ func runList(args []string) {
 		return
 	}
 
-	outputDir, err := parsePathOnlyArgs("list", args)
+	outputDir, _, err := parsePathOnlyArgs("list", args)
 	if err != nil {
 		exitErr("%v", err)
 	}
@@ -154,7 +154,7 @@ func runSync(args []string) {
 		return
 	}
 
-	outputDir, err := parsePathOnlyArgs("sync", args)
+	outputDir, packageName, err := parsePathOnlyArgs("sync", args)
 	if err != nil {
 		exitErr("%v", err)
 	}
@@ -165,7 +165,7 @@ func runSync(args []string) {
 	}
 
 	before := len(current)
-	result, err := lucidegen.GenerateFromIconNames(lucidegen.Config{OutputDir: outputDir, PackageName: "icons"}, current)
+	result, err := lucidegen.GenerateFromIconNames(lucidegen.Config{OutputDir: outputDir, PackageName: packageName}, current)
 	if err != nil {
 		exitErr("sync failed: %v", err)
 	}
@@ -173,8 +173,9 @@ func runSync(args []string) {
 	fmt.Printf("Synced icons. Before: %d, After: %d\n", before, result.IconsGenerated)
 }
 
-func parseOperationArgs(command string, args []string) (outputDir string, all bool, iconsArg string) {
+func parseOperationArgs(command string, args []string) (outputDir string, all bool, iconsArg string, packageName string) {
 	outputDir = "./icons"
+	packageName = "icons"
 	remaining := make([]string, 0, len(args))
 
 	for i := 0; i < len(args); i++ {
@@ -186,6 +187,14 @@ func parseOperationArgs(command string, args []string) (outputDir string, all bo
 			i++
 			continue
 		}
+		if args[i] == "--package" {
+			if i+1 >= len(args) || strings.TrimSpace(args[i+1]) == "" {
+				exitErr("%s: --package requires a value", command)
+			}
+			packageName = args[i+1]
+			i++
+			continue
+		}
 		remaining = append(remaining, args[i])
 	}
 
@@ -194,25 +203,45 @@ func parseOperationArgs(command string, args []string) (outputDir string, all bo
 	}
 
 	if remaining[0] == "--all" {
-		return outputDir, true, ""
+		return outputDir, true, "", packageName
 	}
 
 	if strings.HasPrefix(remaining[0], "-") {
 		exitErr("%s invalid arg: %s", command, remaining[0])
 	}
 
-	return outputDir, false, remaining[0]
+	return outputDir, false, remaining[0], packageName
 }
 
-func parsePathOnlyArgs(command string, args []string) (string, error) {
-	outputDir := "./icons"
+func parsePathOnlyArgs(command string, args []string) (outputDir string, packageName string, err error) {
+	outputDir = "./icons"
+	packageName = "icons"
+
 	if len(args) == 0 {
-		return outputDir, nil
+		return outputDir, packageName, nil
 	}
-	if len(args) == 2 && args[0] == "--output" && strings.TrimSpace(args[1]) != "" {
-		return args[1], nil
+
+	for i := 0; i < len(args); i++ {
+		if args[i] == "--output" {
+			if i+1 >= len(args) || strings.TrimSpace(args[i+1]) == "" {
+				return "", "", fmt.Errorf("%s: --output requires a value", command)
+			}
+			outputDir = args[i+1]
+			i++
+			continue
+		}
+		if args[i] == "--package" {
+			if i+1 >= len(args) || strings.TrimSpace(args[i+1]) == "" {
+				return "", "", fmt.Errorf("%s: --package requires a value", command)
+			}
+			packageName = args[i+1]
+			i++
+			continue
+		}
+		return "", "", fmt.Errorf("%s: unknown option: %s", command, args[i])
 	}
-	return "", fmt.Errorf("%s only supports optional --output <dir>", command)
+
+	return outputDir, packageName, nil
 }
 
 func parseIconsArg(value string) []string {
@@ -269,6 +298,7 @@ Arg:
                     Example: "arrow-left,arrow-right"
 Options:
   --output <dir>    Output folder (default: ./icons)
+  --package <name>  Go package name (default: icons)
 Examples:
   lucide-gen add "arrow-left,arrow-right"
   lucide-gen add --all
@@ -305,8 +335,8 @@ func showHelpFor(args []string) {
 
 func showAddHelp() {
 	fmt.Printf(`Usage:
-  lucide-gen add <icons> [--output <dir>]
-  lucide-gen add --all [--output <dir>]
+  lucide-gen add <icons> [--output <dir>] [--package <name>]
+  lucide-gen add --all [--output <dir>] [--package <name>]
 
 Description:
   Add icon(s) to current set and regenerate files.
@@ -315,15 +345,16 @@ Arg:
   <icons>  Comma-separated icon names
            Example: "arrow-left,arrow-right"
 
-Option:
-  --output <dir>  Output folder (default: ./icons)
+Options:
+  --output <dir>    Output folder (default: ./icons)
+  --package <name>  Go package name (default: icons)
 `)
 }
 
 func showRemoveHelp() {
 	fmt.Printf(`Usage:
-  lucide-gen remove <icons> [--output <dir>]
-  lucide-gen remove --all [--output <dir>]
+  lucide-gen remove <icons> [--output <dir>] [--package <name>]
+  lucide-gen remove --all [--output <dir>] [--package <name>]
 
 Description:
   Remove icon(s) from current set and regenerate files.
@@ -332,31 +363,34 @@ Arg:
   <icons>  Comma-separated icon names
            Example: "arrow-left,arrow-right"
 
-Option:
-  --output <dir>  Output folder (default: ./icons)
+Options:
+  --output <dir>    Output folder (default: ./icons)
+  --package <name>  Go package name (default: icons)
 `)
 }
 
 func showListHelp() {
 	fmt.Printf(`Usage:
-  lucide-gen list [--output <dir>]
+  lucide-gen list [--output <dir>] [--package <name>]
 
 Description:
   List current icons from registry.
 
-Option:
-  --output <dir>  Output folder (default: ./icons)
+Options:
+  --output <dir>    Output folder (default: ./icons)
+  --package <name>  Go package name (default: icons)
 `)
 }
 
 func showSyncHelp() {
 	fmt.Printf(`Usage:
-  lucide-gen sync [--output <dir>]
+  lucide-gen sync [--output <dir>] [--package <name>]
 
 Description:
   Regenerate files from current registry set.
 
-Option:
-  --output <dir>  Output folder (default: ./icons)
+Options:
+  --output <dir>    Output folder (default: ./icons)
+  --package <name>  Go package name (default: icons)
 `)
 }

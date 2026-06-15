@@ -14,7 +14,7 @@ func TestParseIconsArg(t *testing.T) {
 }
 
 func TestParsePathOnlyArgsDefault(t *testing.T) {
-	got, err := parsePathOnlyArgs("list", nil)
+	got, _, err := parsePathOnlyArgs("list", nil)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
