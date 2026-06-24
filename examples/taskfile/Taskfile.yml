@@ -12,13 +12,13 @@ tasks:
     desc: Generate Lucide icon components
     cmds:
       - mkdir -p {{.ICONS_DIR}}
-      - lucide-gen add --all --output {{.ICONS_DIR}}
+      - templucide add --all --output {{.ICONS_DIR}}
       - templ generate {{.ICONS_DIR}}/
 
   icons:update:
     desc: Update icons to latest Lucide version
     cmds:
-      - lucide-gen sync --output {{.ICONS_DIR}}
+      - templucide sync --output {{.ICONS_DIR}}
       - templ generate {{.ICONS_DIR}}/
 
   icons:clean:
@@ -46,6 +46,6 @@ tasks:
   install:tools:
     desc: Install required tools
     cmds:
-      - go install github.com/peterszarvas94/lucide-templ-gen/cmd/lucide-gen@latest
+      - go install github.com/peterszarvas94/templucide/cmd/templucide@latest
       - go install github.com/a-h/templ/cmd/templ@latest
       - go install github.com/air-verse/air@latest

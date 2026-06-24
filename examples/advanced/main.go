@@ -6,7 +6,7 @@ import (
 	"log"
 	"net/http"
 
-	lucidegen "github.com/peterszarvas94/lucide-templ-gen/v2"
+	lucidegen "github.com/peterszarvas94/templucide"
 )
 
 func main() {

@@ -12,7 +12,7 @@ body:
     id: version
     attributes:
       label: Version
-      description: What version of lucide-templ-gen are you using?
+      description: What version of templucide are you using?
       placeholder: "v1.0.0"
     validations:
       required: true
@@ -53,7 +53,7 @@ body:
       label: Steps to Reproduce
       description: Steps to reproduce the behavior
       placeholder: |
-        1. Run `lucide-gen ...`
+        1. Run `templucide ...`
         2. See error message...
     validations:
       required: true

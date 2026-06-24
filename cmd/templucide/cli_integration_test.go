@@ -14,7 +14,7 @@ func TestCLIWorkflowIntegration(t *testing.T) {
 	outputDir := filepath.Join(tmp, "icons")
 
 	assertCommandContains(t, runCLI(t, "help"), "Commands:")
-	assertCommandContains(t, runCLI(t, "version"), "lucide-gen version 2.0.0")
+	assertCommandContains(t, runCLI(t, "version"), "templucide version 2.0.0")
 
 	assertCommandContains(t, runCLI(t, "list", "--output", outputDir), "Total: 0")
 	assertCommandContains(t, runCLI(t, "add", "arrow-left,arrow-right", "--output", outputDir), "Added 2 icon(s). Before: 0, After: 2")

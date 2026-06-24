@@ -127,7 +127,6 @@ type IconMetadata struct {
 	Tags         []string `json:"tags"`
 }
 
-
 func readIconNamesFromRegistryFile(path string) ([]string, error) {
 	content, err := os.ReadFile(path)
 	if err != nil {

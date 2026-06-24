@@ -74,18 +74,18 @@ jobs:
         go-version: 1.25
 
     - name: Build CLI
-      run: go build -o bin/lucide-gen ./cmd/lucide-gen
+      run: go build -o bin/templucide ./cmd/templucide
 
     - name: Test CLI
       run: |
-        ./bin/lucide-gen -help
-        ./bin/lucide-gen -version
+        ./bin/templucide -help
+        ./bin/templucide -version
 
     - name: Upload build artifacts
       uses: actions/upload-artifact@v4
       with:
-        name: lucide-gen-linux
-        path: bin/lucide-gen
+        name: templucide-linux
+        path: bin/templucide
 
   example:
     name: Test Examples
@@ -103,20 +103,20 @@ jobs:
     - name: Download build artifacts
       uses: actions/download-artifact@v4
       with:
-        name: lucide-gen-linux
+        name: templucide-linux
         path: bin/
 
     - name: Make binary executable
-      run: chmod +x bin/lucide-gen
+      run: chmod +x bin/templucide
 
     - name: Test list on empty set
       run: |
-        ./bin/lucide-gen list --output ./test-output
+        ./bin/templucide list --output ./test-output
 
     - name: Test generation flow
       run: |
-        ./bin/lucide-gen add "arrow-left,arrow-right" --output ./test-output
-        ./bin/lucide-gen sync --output ./test-output
+        ./bin/templucide add "arrow-left,arrow-right" --output ./test-output
+        ./bin/templucide sync --output ./test-output
         
     - name: Verify output
       run: |

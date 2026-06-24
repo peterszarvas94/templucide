@@ -1,18 +1,20 @@
-# Lucide Templ Generator
+# Templucide
 
 A focused CLI for managing a persistent Lucide icon set and generating Templ components.
+
+This project is a fork of [riclib/lucide-templ-gen](https://github.com/riclib/lucide-templ-gen) — thanks to the original authors for their work.
 
 ## Install
 
 ```bash
-go install github.com/peterszarvas94/lucide-templ-gen/v2/cmd/lucide-gen@latest
+go install github.com/peterszarvas94/templucide/cmd/templucide@latest
 ```
 
 ## Usage
 
 ```text
 Usage:
-  lucide-gen <command> [arg]
+  templucide <command> [arg]
 Commands:
   add <icons>       Add icon(s) to current set
   add --all         Add all Lucide icons
@@ -29,26 +31,23 @@ Options:
   --output <dir>    Output folder (default: ./icons)
 ```
 
-> [!NOTE]
-> This version is not compatible with [v1](https://github.com/peterszarvas94/lucide-templ-gen/releases/tag/v1.3.3) or the [upstream repository](https://github.com/riclib/lucide-templ-gen).
-
 ## Quick Start
 
 ```bash
 # Start with an empty set
-lucide-gen list
+templucide list
 
 # Add icons
-lucide-gen add "arrow-left,arrow-right"
+templucide add "arrow-left,arrow-right"
 
 # See current set
-lucide-gen list
+templucide list
 
 # Remove one icon
-lucide-gen remove "arrow-left"
+templucide remove "arrow-left"
 
 # Regenerate from current registry set
-lucide-gen sync
+templucide sync
 ```
 
 ## The registry
@@ -76,11 +75,11 @@ go test ./...
 Run CLI integration test (real temp folder + real command execution):
 
 ```bash
-go test -tags=integration ./cmd/lucide-gen -run TestCLIWorkflowIntegration -count=1
+go test -tags=integration ./cmd/templucide -run TestCLIWorkflowIntegration -count=1
 ```
 
 ## License
 
-MIT. See `LICENSE`.
+This project is licensed under the MIT License — see `LICENSE`.
 
-Upstream license: `licenses/riclib/lucide-templ-gen/LICENSE`.
+The original [riclib/lucide-templ-gen](https://github.com/riclib/lucide-templ-gen) is also MIT licensed; a copy of its license is preserved in `licenses/riclib/lucide-templ-gen/LICENSE`.

@@ -1,12 +1,12 @@
 package main
 
-import "github.com/peterszarvas94/lucide-templ-gen/examples/advanced/components"
+import "github.com/peterszarvas94/templucide/examples/advanced/components"
 
 templ HomePage() {
 	<!DOCTYPE html>
 	<html>
 		<head>
-			<title>Lucide Templ Gen - Advanced Example</title>
+			<title>Templucide - Advanced Example</title>
 			<style>
 				body { font-family: system-ui; margin: 2rem; }
 				.nav { display: flex; gap: 1rem; margin-bottom: 2rem; }
@@ -34,7 +34,7 @@ templ HomePage() {
 
 			<div class="hero">
 				@components.Zap(templ.Attributes{"class": "feature-icon"})
-				<h1>Lucide Templ Generator</h1>
+				<h1>Templucide Icon Generator</h1>
 				<p>Type-safe Lucide icons for your Templ applications</p>
 			</div>
 
@@ -71,7 +71,7 @@ templ IconsPage() {
 	<!DOCTYPE html>
 	<html>
 		<head>
-			<title>Icon Gallery - Lucide Templ Gen</title>
+			<title>Icon Gallery - Templucide</title>
 			<style>
 				body { font-family: system-ui; margin: 2rem; }
 				.nav { display: flex; gap: 1rem; margin-bottom: 2rem; }

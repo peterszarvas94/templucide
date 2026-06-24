@@ -32,23 +32,23 @@ jobs:
         mkdir -p dist
         
         # Linux
-        GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o dist/lucide-gen-linux-amd64 ./cmd/lucide-gen
-        GOOS=linux GOARCH=arm64 go build -ldflags="-s -w" -o dist/lucide-gen-linux-arm64 ./cmd/lucide-gen
+        GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o dist/templucide-linux-amd64 ./cmd/templucide
+        GOOS=linux GOARCH=arm64 go build -ldflags="-s -w" -o dist/templucide-linux-arm64 ./cmd/templucide
         
         # macOS
-        GOOS=darwin GOARCH=amd64 go build -ldflags="-s -w" -o dist/lucide-gen-darwin-amd64 ./cmd/lucide-gen
-        GOOS=darwin GOARCH=arm64 go build -ldflags="-s -w" -o dist/lucide-gen-darwin-arm64 ./cmd/lucide-gen
+        GOOS=darwin GOARCH=amd64 go build -ldflags="-s -w" -o dist/templucide-darwin-amd64 ./cmd/templucide
+        GOOS=darwin GOARCH=arm64 go build -ldflags="-s -w" -o dist/templucide-darwin-arm64 ./cmd/templucide
         
         # Windows
-        GOOS=windows GOARCH=amd64 go build -ldflags="-s -w" -o dist/lucide-gen-windows-amd64.exe ./cmd/lucide-gen
+        GOOS=windows GOARCH=amd64 go build -ldflags="-s -w" -o dist/templucide-windows-amd64.exe ./cmd/templucide
         
         # Create archives
         cd dist
-        tar czf lucide-gen-linux-amd64.tar.gz lucide-gen-linux-amd64
-        tar czf lucide-gen-linux-arm64.tar.gz lucide-gen-linux-arm64
-        tar czf lucide-gen-darwin-amd64.tar.gz lucide-gen-darwin-amd64
-        tar czf lucide-gen-darwin-arm64.tar.gz lucide-gen-darwin-arm64
-        zip lucide-gen-windows-amd64.zip lucide-gen-windows-amd64.exe
+        tar czf templucide-linux-amd64.tar.gz templucide-linux-amd64
+        tar czf templucide-linux-arm64.tar.gz templucide-linux-arm64
+        tar czf templucide-darwin-amd64.tar.gz templucide-darwin-amd64
+        tar czf templucide-darwin-arm64.tar.gz templucide-darwin-arm64
+        zip templucide-windows-amd64.zip templucide-windows-amd64.exe
 
     - name: Generate changelog
       id: changelog
@@ -77,14 +77,14 @@ jobs:
         draft: false
         prerelease: false
         files: |
-          dist/lucide-gen-linux-amd64.tar.gz
-          dist/lucide-gen-linux-arm64.tar.gz
-          dist/lucide-gen-darwin-amd64.tar.gz
-          dist/lucide-gen-darwin-arm64.tar.gz
-          dist/lucide-gen-windows-amd64.zip
+          dist/templucide-linux-amd64.tar.gz
+          dist/templucide-linux-arm64.tar.gz
+          dist/templucide-darwin-amd64.tar.gz
+          dist/templucide-darwin-arm64.tar.gz
+          dist/templucide-windows-amd64.zip
 
     - name: Update Homebrew Formula (if macOS release)
       if: startsWith(github.ref, 'refs/tags/v')
       run: |
         echo "🍺 Consider updating Homebrew formula at:"
-        echo "https://github.com/Homebrew/homebrew-core/blob/HEAD/Formula/lucide-gen.rb"
+        echo "https://github.com/Homebrew/homebrew-core/blob/HEAD/Formula/templucide.rb"

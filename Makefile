@@ -2,15 +2,15 @@
 
 # Build the CLI tool
 build:
-	@echo "Building lucide-gen..."
-	@go build -o bin/lucide-gen ./cmd/lucide-gen
-	@echo "Built bin/lucide-gen"
+	@echo "Building templucide..."
+	@go build -o bin/templucide ./cmd/templucide
+	@echo "Built bin/templucide"
 
 # Install the CLI tool globally
 install:
-	@echo "Installing lucide-gen..."
-	@go install ./cmd/lucide-gen
-	@echo "Installed lucide-gen to GOPATH/bin"
+	@echo "Installing templucide..."
+	@go install ./cmd/templucide
+	@echo "Installed templucide to GOPATH/bin"
 
 # Run tests
 test:
@@ -59,10 +59,10 @@ docs:
 release:
 	@echo "Building release binaries..."
 	@mkdir -p dist
-	@GOOS=linux GOARCH=amd64 go build -o dist/lucide-gen-linux-amd64 ./cmd/lucide-gen
-	@GOOS=darwin GOARCH=amd64 go build -o dist/lucide-gen-darwin-amd64 ./cmd/lucide-gen
-	@GOOS=darwin GOARCH=arm64 go build -o dist/lucide-gen-darwin-arm64 ./cmd/lucide-gen
-	@GOOS=windows GOARCH=amd64 go build -o dist/lucide-gen-windows-amd64.exe ./cmd/lucide-gen
+	@GOOS=linux GOARCH=amd64 go build -o dist/templucide-linux-amd64 ./cmd/templucide
+	@GOOS=darwin GOARCH=amd64 go build -o dist/templucide-darwin-amd64 ./cmd/templucide
+	@GOOS=darwin GOARCH=arm64 go build -o dist/templucide-darwin-arm64 ./cmd/templucide
+	@GOOS=windows GOARCH=amd64 go build -o dist/templucide-windows-amd64.exe ./cmd/templucide
 	@echo "Release binaries built in dist/"
 
 # Development setup
