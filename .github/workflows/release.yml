@@ -19,30 +19,22 @@ jobs:
         fetch-depth: 0
 
     - name: Set up Go
-      uses: actions/setup-go@v4
+      uses: actions/setup-go@v5
       with:
         go-version: 1.25
-
-    - name: Get version
-      id: version
-      run: echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
 
     - name: Build cross-platform binaries
       run: |
         mkdir -p dist
-        
-        # Linux
-        GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o dist/templucide-linux-amd64 ./cmd/templucide
-        GOOS=linux GOARCH=arm64 go build -ldflags="-s -w" -o dist/templucide-linux-arm64 ./cmd/templucide
-        
-        # macOS
-        GOOS=darwin GOARCH=amd64 go build -ldflags="-s -w" -o dist/templucide-darwin-amd64 ./cmd/templucide
-        GOOS=darwin GOARCH=arm64 go build -ldflags="-s -w" -o dist/templucide-darwin-arm64 ./cmd/templucide
-        
-        # Windows
-        GOOS=windows GOARCH=amd64 go build -ldflags="-s -w" -o dist/templucide-windows-amd64.exe ./cmd/templucide
-        
-        # Create archives
+        VERSION="${GITHUB_REF#refs/tags/}"
+        LDFLAGS="-s -w -X github.com/peterszarvas94/templucide/internal/cli.Version=${VERSION}"
+
+        GOOS=linux GOARCH=amd64 go build -ldflags="$LDFLAGS" -o dist/templucide-linux-amd64 ./cmd/templucide
+        GOOS=linux GOARCH=arm64 go build -ldflags="$LDFLAGS" -o dist/templucide-linux-arm64 ./cmd/templucide
+        GOOS=darwin GOARCH=amd64 go build -ldflags="$LDFLAGS" -o dist/templucide-darwin-amd64 ./cmd/templucide
+        GOOS=darwin GOARCH=arm64 go build -ldflags="$LDFLAGS" -o dist/templucide-darwin-arm64 ./cmd/templucide
+        GOOS=windows GOARCH=amd64 go build -ldflags="$LDFLAGS" -o dist/templucide-windows-amd64.exe ./cmd/templucide
+
         cd dist
         tar czf templucide-linux-amd64.tar.gz templucide-linux-amd64
         tar czf templucide-linux-arm64.tar.gz templucide-linux-arm64
@@ -50,41 +42,14 @@ jobs:
         tar czf templucide-darwin-arm64.tar.gz templucide-darwin-arm64
         zip templucide-windows-amd64.zip templucide-windows-amd64.exe
 
-    - name: Generate changelog
-      id: changelog
-      run: |
-        if [ -f CHANGELOG.md ]; then
-          # Extract changelog for this version
-          awk '/^## \[?'${GITHUB_REF#refs/tags/v}'\]?/{flag=1; next} /^## /{flag=0} flag' CHANGELOG.md > /tmp/changelog.txt
-        else
-          echo "Changes in this release:" > /tmp/changelog.txt
-          git log --pretty=format:"- %s" $(git describe --tags --abbrev=0 HEAD^)..HEAD >> /tmp/changelog.txt
-        fi
-        
-        # Set output for GitHub release
-        {
-          echo 'CHANGELOG<<EOF'
-          cat /tmp/changelog.txt
-          echo 'EOF'
-        } >> $GITHUB_OUTPUT
-
     - name: Create Release
-      uses: softprops/action-gh-release@v1
+      uses: softprops/action-gh-release@v2
       with:
-        tag_name: ${{ steps.version.outputs.VERSION }}
-        name: Release ${{ steps.version.outputs.VERSION }}
-        body: ${{ steps.changelog.outputs.CHANGELOG }}
-        draft: false
-        prerelease: false
+        name: Release ${{ github.ref_name }}
+        generate_release_notes: true
         files: |
           dist/templucide-linux-amd64.tar.gz
           dist/templucide-linux-arm64.tar.gz
           dist/templucide-darwin-amd64.tar.gz
           dist/templucide-darwin-arm64.tar.gz
           dist/templucide-windows-amd64.zip
-
-    - name: Update Homebrew Formula (if macOS release)
-      if: startsWith(github.ref, 'refs/tags/v')
-      run: |
-        echo "🍺 Consider updating Homebrew formula at:"
-        echo "https://github.com/Homebrew/homebrew-core/blob/HEAD/Formula/templucide.rb"

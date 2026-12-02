@@ -1,10 +1,13 @@
-/*
-Copyright © 2026 NAME HERE <EMAIL ADDRESS>
-*/
 package main
 
-import "github.com/peterszarvas94/templucide/cmd/templucide/cmd"
+import (
+	"os"
+
+	"github.com/peterszarvas94/templucide/internal/cli"
+)
 
 func main() {
-	cmd.Execute()
+	if err := cli.Execute(); err != nil {
+		os.Exit(1)
+	}
 }

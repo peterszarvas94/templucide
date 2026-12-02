@@ -11,30 +11,30 @@ import (
 
 func TestCLIWorkflowIntegration(t *testing.T) {
 	tmp := t.TempDir()
-	outputDir := filepath.Join(tmp, "icons")
+	cfgPath := filepath.Join(tmp, "templucide.json")
 
-	assertCommandContains(t, runCLI(t, "help"), "Commands:")
-	assertCommandContains(t, runCLI(t, "version"), "templucide version 2.0.0")
+	assertCommandContains(t, runCLI(t, "help"), "Available Commands:")
+	assertCommandContains(t, runCLI(t, "version"), "templucide version ")
 
-	assertCommandContains(t, runCLI(t, "list", "--output", outputDir), "Total: 0")
-	assertCommandContains(t, runCLI(t, "add", "arrow-left,arrow-right", "--output", outputDir), "Added 2 icon(s). Before: 0, After: 2")
+	assertCommandContains(t, runCLI(t, "-c", cfgPath, "init", "--output", "./icons"), "Initialized ")
+	assertCommandContains(t, runCLI(t, "-c", cfgPath, "list"), "Total: 0")
+	assertCommandContains(t, runCLI(t, "-c", cfgPath, "add", "arrow-left", "arrow-right"), "Added 2 icon(s). Before: 0, After: 2")
 
-	listAfterAdd := runCLI(t, "list", "--output", outputDir)
+	listAfterAdd := runCLI(t, "-c", cfgPath, "list")
 	assertCommandContains(t, listAfterAdd, "arrow-left")
 	assertCommandContains(t, listAfterAdd, "arrow-right")
 	assertCommandContains(t, listAfterAdd, "Total: 2")
 
-	assertCommandContains(t, runCLI(t, "remove", "arrow-left", "--output", outputDir), "Removed 1 icon(s). Before: 2, After: 1")
+	assertCommandContains(t, runCLI(t, "-c", cfgPath, "remove", "arrow-left"), "Removed 1 icon(s). Before: 2, After: 1")
 
-	listAfterRemove := runCLI(t, "list", "--output", outputDir)
+	listAfterRemove := runCLI(t, "-c", cfgPath, "list")
 	assertCommandContains(t, listAfterRemove, "arrow-right")
 	assertCommandNotContains(t, listAfterRemove, "arrow-left")
 	assertCommandContains(t, listAfterRemove, "Total: 1")
 
-	assertCommandContains(t, runCLI(t, "sync", "--output", outputDir), "Synced icons. Before: 1, After: 1")
-	assertCommandContains(t, runCLI(t, "add", "--all", "--output", outputDir), "Added all icons. Before: 1, After:")
-	assertCommandContains(t, runCLI(t, "remove", "--all", "--output", outputDir), "Removed all icons. Before:")
-	assertCommandContains(t, runCLI(t, "list", "--output", outputDir), "Total: 0")
+	assertCommandContains(t, runCLI(t, "-c", cfgPath, "sync"), "Synced 1 icon(s)")
+	assertCommandContains(t, runCLI(t, "-c", cfgPath, "remove", "--all"), "Removed all icons. Before: 1, After: 0")
+	assertCommandContains(t, runCLI(t, "-c", cfgPath, "list"), "Total: 0")
 }
 
 func runCLI(t *testing.T, args ...string) string {
